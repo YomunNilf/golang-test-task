@@ -37,6 +37,8 @@ func main() {
 
 	app := &App{DB: db}
 
+	// Регистрация обработчика для корневого пути
+	http.HandleFunc("/", app.handleRoot)
 	// Регистрация обработчика для эндпоинта /numbers
 	http.HandleFunc("/numbers", app.handleNumbers)
 
@@ -82,6 +84,28 @@ func initDB() (*sql.DB, error) {
 	}
 
 	return db, nil
+}
+
+// handleRoot обрабатывает запросы к корневому пути и показывает информацию об API
+func (app *App) handleRoot(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path != "/" {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	json.NewEncoder(w).Encode(map[string]interface{}{
+		"service": "Numbers Service",
+		"version": "1.0",
+		"endpoints": map[string]string{
+			"GET /numbers":  "Получить все отсортированные числа",
+			"POST /numbers": "Добавить число и получить все отсортированные числа",
+		},
+		"example": map[string]interface{}{
+			"POST": "curl -X POST http://localhost:8080/numbers -H 'Content-Type: application/json' -d '{\"number\": 3}'",
+			"GET":  "curl http://localhost:8080/numbers",
+		},
+	})
 }
 
 // handleNumbers обрабатывает HTTP запросы к эндпоинту /numbers
